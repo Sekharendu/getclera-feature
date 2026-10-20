@@ -24,11 +24,16 @@ for this bounded extractor. The reference's MIME enum is used where older guide
 examples show a lowercase MIME string. No live compatibility/quality claim follows
 from documentation or mock tests.
 
-Provider schema generation emits only documented JSON-schema keywords. Objects
+Provider schema generation emits a compatibility-tested JSON-schema subset. A
+controlled live probe found the full schema returned400 while removing only
+`maxItems` returned200 STOP with a runtime-valid draft. Consequently `maxItems`
+is omitted from the wire schema, alongside unsupported string-length keywords;
+all array/string limits remain enforced by strict local Zod. Objects
 remain closed and all keys required; disjoint variants use anyOf and single-value
 enums, unknowns nullable types. Unsupported string-length keywords are omitted
 only from the wire schema; strict local Zod still enforces every size/type/extra-key
-bound. Tests walk the complete emitted tree and check runtime rejections.
+bound. Tests recursively reject wire maxItems and verify oversized claims,
+unsupported fields, work-mode/location arrays and strings still fail locally.
 
 Raw native parsing requires exactly one candidate with STOP. Prompt blocking,
 safety/recitation/blocklist/prohibited-content/SPII finish reasons and explicit
@@ -51,5 +56,7 @@ is claimed. The fictional demo needs no key. Drafts must still pass conservative
 grounding and explicit human review/confirmation; structured JSON alone does not
 prove facts. All provider tests use injected fake transport. Real no-key route
 tests clear Gemini variables while setting non-secret legacy-only sentinels to
-prove there is no old-provider fallback. Live Gemini access/quality/latency is
-NOT RUN; public paid deployment still needs authentication/rate/spend controls.
+prove there is no old-provider fallback. A subsequent controlled live schema
+compatibility probe observed successful access after the maxItems workaround;
+live quality/latency benchmarks remain NOT RUN. Public paid deployment still needs
+authentication/rate/spend controls.

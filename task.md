@@ -133,6 +133,14 @@ contrast, functional and production checks remain required.
 - Verification: independent native protocol/schema/security review, lint/typecheck,313tests, production build,99case mock evaluation and nine desktop browser cases passed. Actual no-Gemini route remains503 despite legacy-only config; seeded demo intact. Live Gemini availability/quality/latency NOT RUN; no paid requests. See `docs/progress/T12.md`.
 - Dependencies: T11. Status: verified / delivery pending.
 
+### T13 — Fix live Gemini extraction compatibility
+- [x] Remove incompatible wire maxItems while retaining strict runtime array/output limits.
+- [x] Verify mocked schema/runtime-limit regressions and a sanitized actual localhost extraction returning a valid draft.
+- Acceptance: observed schema rejection fixed, runtime limits preserved, required workflow checks pass, user configuration preserved. See `docs/progress/T13.md`.
+- Verification: independent schema/runtime review, lint/typecheck,313tests, production build,99case mock evaluation and nine safe/keyless desktop browser cases passed. User manually confirmed “Yes, extraction works now” after retrying Extract role with the same sample text; current proposed-role appearance accepted as user-observed live evidence. Prior controlled maxItems-free schema200 evidence is recorded separately.
+- Dependencies: T12. Status: verified / delivery pending.
+- Scope update: user requested the working-extraction fix only; existing errors and UI remain unchanged.
+
 ## Deferred work
 
 Real Clera MCP integration, authentication, production hosting, database persistence, resume ingestion, automated outreach, multiple currencies, commute calculations, and production candidate data. Each requires its own scoped follow-up. No messages or introductions are sent by this prototype.

@@ -26,10 +26,11 @@ export const providerOutputSchema = z.strictObject({
 });
 export type ProviderOutput = z.infer<typeof providerOutputSchema>;
 export type ProviderClaim = ProviderOutput["claims"][number];
-/** Emit Google's documented JSON-schema subset; Zod retains all runtime limits. */
+/** Emit the compatible Gemini subset; live full-schema probes reject maxItems.
+ * Array/string size limits remain enforced by strict local Zod validation. */
 function geminiSchema(value: unknown): unknown {
   if (!value || typeof value !== "object" || Array.isArray(value)) return value;
-  const allowed = new Set(["type", "title", "description", "enum", "required", "additionalProperties", "minimum", "maximum", "minItems", "maxItems", "format"]);
+  const allowed = new Set(["type", "title", "description", "enum", "required", "additionalProperties", "minimum", "maximum", "minItems", "format"]);
   const result: Record<string, unknown> = {};
   for (const [key, item] of Object.entries(value)) {
     if (key === "properties") result.properties = Object.fromEntries(Object.entries(item as Record<string, unknown>).map(([name, schema]) => [name, geminiSchema(schema)]));

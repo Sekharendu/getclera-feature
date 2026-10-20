@@ -21,10 +21,11 @@ describe("bounded native Gemini provider adapter (mock transport only)", () => {
     expect(JSON.stringify(body)).not.toContain(config.apiKey);
   });
   it("walks the actual emitted Gemini subset and retains strict local constraints", () => {
-    const allowed = new Set(["type", "properties", "required", "additionalProperties", "items", "minItems", "maxItems", "minimum", "maximum", "anyOf", "enum", "title", "description", "format"]);
+    const allowed = new Set(["type", "properties", "required", "additionalProperties", "items", "minItems", "minimum", "maximum", "anyOf", "enum", "title", "description", "format"]);
     let objects = 0; let variants = 0;
     function inspect(value: unknown) {
       const node = value as Record<string, unknown>;
+      expect(node).not.toHaveProperty("maxItems");
       for (const name of Object.keys(node)) expect(allowed.has(name), name).toBe(true);
       if (node.type === "object") { objects++; expect(node.additionalProperties).toBe(false); expect([...node.required as string[]].sort()).toEqual(Object.keys(node.properties as object).sort()); }
       if (node.properties) Object.values(node.properties).forEach(inspect);
@@ -33,6 +34,10 @@ describe("bounded native Gemini provider adapter (mock transport only)", () => {
     }
     inspect(geminiJsonSchema); expect(objects).toBeGreaterThan(5); expect(variants).toBeGreaterThanOrEqual(5);
     for (const bad of [{ ...output(), extra: true }, { ...output(), title: { ...output().title, value: "x".repeat(161) } }, { ...output(), claims: Array(31).fill(output().claims[0]) }, { ...output(), claims: [{ ...output().claims[0], quote: "x".repeat(2001) }] }, { ...output(), claims: [{ ...output().claims[0], start: -1 }] }]) expect(providerOutputSchema.safeParse(bad).success).toBe(false);
+    expect(providerOutputSchema.safeParse({ ...output(), unsupportedFields: Array(21).fill("unsupported") }).success).toBe(false);
+    for (const [kind, value] of [["work_mode", ["office", "remote", "hybrid", "office"]], ["location", Array(21).fill("us")]] as const) {
+      expect(providerOutputSchema.safeParse({ ...output(), claims: [{ ...output().claims[0], kind, value }] }).success).toBe(false);
+    }
   });
   it.each(["", "https://evil.test", "gemini-test?key=secret", "gemini-test/other", "models/gemini-test", "gemini-test#fragment", "gemini-test%2fother", " gemini-test", "gemini-test\n"])("rejects malformed model before fetch: %j", async (model) => {
     const fetcher = vi.fn<typeof fetch>();
